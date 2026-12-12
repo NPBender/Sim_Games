@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scarcity: The Economic Choices Game</title>
+<style>
+:root{--ink:#172033;--muted:#64748b;--paper:#f5f7fb;--card:#fff;--line:#dce3ee;--blue:#3157a4;--blue2:#eaf0ff;--green:#16845b;--red:#c33c4b;--gold:#b7791f}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+main{max-width:920px;margin:0 auto;padding:24px 16px 48px}.hero{background:linear-gradient(135deg,#172b52,#3157a4);color:white;padding:28px;border-radius:20px;margin-bottom:18px}
+.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:.75rem;font-weight:800;opacity:.8}.hero h1{margin:6px 0;font-size:clamp(1.8rem,5vw,2.7rem);line-height:1.1}.hero p{margin:8px 0 0;max-width:700px;color:#e4ebff}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin:16px 0;box-shadow:0 5px 18px #1720330a}
+h2{font-size:1.25rem;margin:0 0 12px}h3{font-size:1.05rem;margin:0 0 6px}
+.small{color:var(--muted);font-size:.9rem}.hidden{display:none!important}
+.structures{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:14px}
+.structure{border:2px solid var(--line);border-radius:12px;padding:14px;text-align:left;background:#fff;cursor:pointer;color:var(--ink);transition:.15s}
+.structure:hover,.structure.selected{border-color:var(--blue);background:var(--blue2)}.structure strong{display:block;font-size:1rem;margin-bottom:4px}
+button{font:inherit}.primary{border:0;background:var(--blue);color:white;padding:11px 18px;border-radius:10px;font-weight:750;cursor:pointer}.primary:disabled{opacity:.45;cursor:not-allowed}
+.secondary{border:1px solid var(--line);background:white;color:var(--ink);padding:9px 14px;border-radius:10px;font-weight:650;cursor:pointer}
+.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.pill{background:var(--blue2);color:var(--blue);border-radius:999px;padding:5px 10px;font-size:.82rem;font-weight:750}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.stat{background:#f8faff;border:1px solid var(--line);border-radius:12px;padding:12px}.stathead{display:flex;justify-content:space-between;gap:6px;font-weight:750;font-size:.92rem}.number{font-variant-numeric:tabular-nums}.track{height:9px;background:#e6ebf3;border-radius:99px;overflow:hidden;margin-top:9px}.fill{height:100%;width:70%;border-radius:99px;transition:width .25s}.freedom{background:#6479d9}.growth{background:#20a477}.security{background:#d59b35}.happiness{background:#c16bc2}
+.question-tag{color:var(--blue);font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:.76rem}.scenario{font-size:1.2rem;font-weight:750;line-height:1.35;margin:8px 0 14px}.context{color:var(--muted);margin-bottom:16px}
+.choices{display:grid;gap:10px}.choice{border:1px solid var(--line);background:#fff;border-radius:12px;padding:14px;text-align:left;cursor:pointer;color:var(--ink)}.choice:hover{border-color:var(--blue);background:#f7f9ff}.choice:disabled{cursor:default;opacity:.78}.choice strong{display:block;margin-bottom:4px}.impact{font-size:.85rem;color:var(--muted)}
+.feedback{margin-top:14px;padding:14px;border-radius:12px;background:#f0f6ff;border:1px solid #d8e5ff}.feedback.good{background:#effaf5;border-color:#c8ebd9}.feedback.bad{background:#fff1f2;border-color:#f4cbd0}
+.log{display:grid;gap:8px}.logitem{border-left:3px solid var(--blue);padding:7px 10px;background:#f8faff;border-radius:0 8px 8px 0;font-size:.9rem}
+.end{text-align:center;padding:28px}.end h2{font-size:1.7rem}.footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:20px}
+@media(max-width:620px){main{padding:14px 12px 32px}.hero{padding:22px 18px}.panel{padding:17px}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero"><div class="eyebrow">Economics • Scarcity • Trade-offs</div><h1>Scarcity: The Economic Choices Game</h1><p>Lead an economy through difficult decisions. Resources are limited, every choice has an opportunity cost, and you cannot maximize everything at once.</p></header>
+
+<section id="setup" class="panel">
+<h2>Choose your economic structure</h2>
+<p class="small">Your economic structure shapes who makes decisions and which challenges your economy faces. Choose one to begin.</p>
+<div class="structures" id="structureChoices">
+<button class="structure" data-type="market"><strong>Market Economy</strong><span class="small">Individuals and businesses make most economic decisions through prices, competition, and consumer choice.</span></button>
+<button class="structure" data-type="command"><strong>Command Economy</strong><span class="small">The government makes major decisions about production, resources, and distribution.</span></button>
+<button class="structure" data-type="traditional"><strong>Traditional Economy</strong><span class="small">Customs, habits, and long-standing roles guide many economic decisions.</span></button>
+<button class="structure" data-type="mixed"><strong>Mixed Economy</strong><span class="small">Markets make many decisions, while government sets rules and provides selected services.</span></button>
+</div>
+<div class="topline" style="margin-top:18px"><span id="selectionHint" class="small">Select an economic structure to continue.</span><button id="startBtn" class="primary" disabled>Start the economy</button></div>
+</section>
+
+<section id="game" class="hidden">
+<div class="panel">
+<div class="topline"><div><div class="eyebrow" style="color:var(--muted)">Your economy</div><h2 id="economyName" style="margin:2px 0">Economy</h2></div><div class="topline"><span class="pill" id="structurePill"></span><span class="pill" id="roundPill">Round 1 of 10</span></div></div>
+<div class="stats" id="stats"></div>
+<p class="small">Keep all four resources above zero. If even one reaches zero, your economy collapses. Survive 10 rounds to win.</p>
+</div>
+<div class="panel" id="decisionPanel">
+<div class="question-tag" id="category"></div><div class="scenario" id="scenario"></div><div class="context" id="context"></div>
+<div class="choices" id="choices"></div>
+<div id="feedback" class="hidden"></div>
+<div class="topline" style="margin-top:16px"><span class="small" id="roundStatus">Choose carefully. There is no perfect option.</span><button id="nextBtn" class="primary hidden">Next decision →</button></div>
+</div>
+<div class="panel"><h2>Decision history</h2><div id="history" class="log"><span class="small">Your choices will appear here.</span></div></div>
+</section>
+
+<section id="ending" class="panel end hidden"><div class="eyebrow" id="endEyebrow">Game over</div><h2 id="endTitle"></h2><p id="endText"></p><div class="stats" id="finalStats"></div><button class="primary" id="restartBtn">Play again</button></section>
+<div class="footer">Classroom simulation • There are trade-offs in every economic system.</div>
+</main>
+<script>
+const resourceNames={freedom:"Freedom",growth:"Growth",security:"Security",happiness:"Happiness"};
+const colors={freedom:"freedom",growth:"growth",security:"security",happiness:"happiness"};
+const structures={
+ market:{name:"Market Economy",intro:"Prices and competition guide many decisions. Your challenge is balancing consumer choice with the effects of market outcomes.",events:[
+ ["Consumer demand","A new technology becomes extremely popular. Businesses want to shift workers and materials toward producing it.","Should the economy respond to the surge in demand?",[
+ ["Let businesses compete to produce the technology.",{freedom:12,growth:13,security:-8,happiness:3},"Competition can encourage innovation and give consumers more choices, but rapid change can leave some workers behind."],
+ ["Offer targeted support to help workers retrain.",{freedom:-4,growth:5,security:10,happiness:3},"Retraining can reduce disruption, but it requires public resources and some direction over how they are used."],
+ ["Limit production changes to protect existing industries.",{freedom:-10,growth:-8,security:8,happiness:-3},"Protecting existing jobs may provide stability, but it can limit innovation and consumer choice."]
+ ]],
+ ["A struggling town","A major employer is considering closing a factory and moving production somewhere cheaper.","How should your economy respond?",[
+ ["Allow the business to make its own decision.",{freedom:10,growth:8,security:-12,happiness:-5},"Business freedom may support efficiency, but the town could face unemployment and uncertainty."],
+ ["Provide a temporary incentive to keep the factory open.",{freedom:-4,growth:-3,security:10,happiness:7},"The incentive may protect jobs and community stability, but it uses resources that could support other priorities."],
+ ["Invest in helping the town attract new businesses.",{freedom:2,growth:9,security:3,happiness:-4},"New opportunities can strengthen the local economy, although the transition may be costly and disruptive."]
+ ]],
+ ["Pollution problem","A factory produces affordable goods and employs many people, but pollution is harming a nearby community.","What should happen?",[
+ ["Require the factory to reduce pollution, even if prices rise.",{freedom:-5,growth:-5,security:9,happiness:8},"Regulation can protect health and quality of life, but compliance costs may reduce output or raise prices."],
+ ["Let consumers decide whether to buy from the factory.",{freedom:10,growth:5,security:-10,happiness:-5},"Consumer choice is preserved, but pollution costs may fall on people who did not choose to buy the product."],
+ ["Create a pollution fee and use the money for cleanup.",{freedom:-2,growth:-2,security:8,happiness:5},"A fee makes pollution more costly to producers and funds cleanup, but it can raise production costs."]
+ ]],
+ ["Rising prices","Demand is growing faster than businesses can supply essential goods. Prices are rising quickly.","How should leaders respond?",[
+ ["Avoid price controls and encourage more production.",{freedom:8,growth:9,security:-5,happiness:-6},"More supply may ease pressure over time, but households may struggle while prices remain high."],
+ ["Set temporary limits on prices for essential goods.",{freedom:-8,growth:-5,security:5,happiness:8},"Price limits can help consumers immediately, but may discourage suppliers and create shortages."],
+ ["Give targeted assistance to households most affected.",{freedom:-3,growth:-2,security:7,happiness:7},"Aid can help people afford necessities, but it requires funding and does not directly create more goods."]
+ ]],
+ ["Unequal opportunity","Some neighborhoods have fewer job opportunities and less access to quality education.","What is your priority?",[
+ ["Reduce barriers for businesses to open and hire.",{freedom:8,growth:8,security:-3,happiness:2},"Fewer barriers may encourage investment, though benefits may not reach every community equally."],
+ ["Fund education and job-training programs.",{freedom:-3,growth:7,security:5,happiness:5},"Skills can expand opportunity and productivity, but programs require public funding."],
+ ["Require businesses to meet local hiring targets.",{freedom:-8,growth:-3,security:6,happiness:5},"Targets may broaden access to jobs, but they limit some business choices and can raise hiring costs."]
+ ]]
+ },
+ command:{name:"Command Economy",intro:"Central planners coordinate major production decisions. Your challenge is using limited information and resources to meet society's needs.",events:[
+ ["National production plan","Your planners must decide how to allocate factories and workers between consumer electronics and basic household goods.","Which plan should be adopted?",[
+ ["Prioritize household necessities.",{freedom:-5,growth:-3,security:12,happiness:5},"Basic needs become more reliable, but consumers have fewer choices and innovation may slow."],
+ ["Prioritize advanced technology and industrial growth.",{freedom:-4,growth:13,security:-7,happiness:-3},"Investment may build future productive capacity, but fewer resources remain for immediate needs."],
+ ["Allow local factories more control over output.",{freedom:9,growth:7,security:-5,happiness:2},"Local knowledge can improve responsiveness, but coordination across the economy becomes harder."]
+ ]],
+ ["Short supply","A shortage of winter heating fuel is expected. The central government has limited reserves.","How should the fuel be distributed?",[
+ ["Distribute equal amounts to every household.",{freedom:-4,growth:-2,security:8,happiness:4},"Equal distribution is simple and predictable, but it may not reflect different household needs."],
+ ["Prioritize households with the greatest need.",{freedom:-5,growth:-2,security:12,happiness:3},"Targeting need can protect vulnerable people, but requires information and administrative decisions."],
+ ["Allow local markets to determine who receives fuel.",{freedom:8,growth:4,security:-8,happiness:-2},"Prices can direct scarce fuel toward those willing and able to pay, but some households may go without."]
+ ]],
+ ["Innovation challenge","A small group of engineers proposes a risky new product that planners did not include in the national plan.","What should happen?",[
+ ["Approve a government-funded research project.",{freedom:-5,growth:10,security:-3,happiness:3},"Research may produce major gains, but public resources are at risk if the project fails."],
+ ["Reject it and keep the approved plan on schedule.",{freedom:-8,growth:-6,security:7,happiness:-4},"Staying on plan protects current priorities, but may miss valuable new ideas."],
+ ["Give the engineers more independence to experiment.",{freedom:10,growth:8,security:-7,happiness:2},"Autonomy may encourage creativity, but it reduces central control over resources."]
+ ]],
+ ["Farm harvest","A drought reduces the harvest. Food supplies must be shared among cities and rural communities.","How should planners respond?",[
+ ["Prioritize equal rations nationwide.",{freedom:-4,growth:-2,security:10,happiness:3},"Rations provide predictable access, but equal shares may not match differences in need."],
+ ["Send extra supplies to the hardest-hit areas.",{freedom:-5,growth:-3,security:12,happiness:4},"Targeted aid addresses the greatest need, but requires accurate information and coordination."],
+ ["Allow farmers to sell remaining supplies at market prices.",{freedom:8,growth:5,security:-9,happiness:-3},"Prices may encourage supply, but food can become unaffordable for some families."]
+ ]],
+ ["Worker motivation","Workers say that meeting production targets matters more than quality or new ideas.","How should the system change?",[
+ ["Increase bonuses for meeting and exceeding targets.",{freedom:-3,growth:7,security:-2,happiness:4},"Rewards may improve output, but can encourage workers to focus narrowly on measured targets."],
+ ["Give workers more say in workplace decisions.",{freedom:9,growth:4,security:-3,happiness:8},"Participation can improve motivation, though decisions may take longer."],
+ ["Tighten supervision and enforce production standards.",{freedom:-10,growth:3,security:7,happiness:-8},"Closer oversight may improve consistency, but can reduce autonomy and morale."]
+ ]]
+ },
+ traditional:{name:"Traditional Economy",intro:"Customs and established roles guide production and distribution. Your challenge is preserving community stability while adapting to change.",events:[
+ ["A new tool","A modern farming tool could increase harvests, but it would change how families have worked for generations.","What should the community do?",[
+ ["Adopt the tool across the community.",{freedom:3,growth:12,security:-4,happiness:-3},"Output may rise, but the transition can disrupt established roles and routines."],
+ ["Test it with a few volunteers first.",{freedom:5,growth:6,security:5,happiness:4},"A small trial limits risk and allows learning, though gains arrive more slowly."],
+ ["Keep using familiar methods.",{freedom:-3,growth:-7,security:8,happiness:5},"Traditions remain stable, but productivity may fall behind changing needs."]
+ ]],
+ ["Changing generations","Young people want to train for new careers rather than continue family occupations.","How should the community respond?",[
+ ["Encourage young people to follow their chosen careers.",{freedom:12,growth:8,security:-5,happiness:7},"Choice and new skills may expand opportunity, but traditional roles may be left unfilled."],
+ ["Expect families to continue established occupations.",{freedom:-10,growth:-5,security:8,happiness:-6},"Continuity protects familiar practices, but limits individual choice and adaptation."],
+ ["Create a gradual apprenticeship system for both old and new skills.",{freedom:4,growth:6,security:6,happiness:5},"A blended approach preserves knowledge while creating room for change, but takes time and resources."]
+ ]],
+ ["Bad harvest","A poor harvest threatens the community's food supply. Longstanding sharing customs are under pressure.","What should happen?",[
+ ["Share food according to community need.",{freedom:-3,growth:-2,security:11,happiness:7},"Sharing protects people during hardship, but leaves fewer resources for individual households."],
+ ["Let each household keep what it produces.",{freedom:8,growth:3,security:-10,happiness:-4},"Household control is preserved, but families with poor harvests may face serious hardship."],
+ ["Trade with neighboring communities for food.",{freedom:4,growth:7,security:4,happiness:2},"Trade expands access to food, but depends on reliable partners and something valuable to exchange."]
+ ]],
+ ["Water shortage","A nearby community offers to trade tools for access to your limited water supply.","How should leaders decide?",[
+ ["Honor the customary rule that water stays within the community.",{freedom:-4,growth:-3,security:7,happiness:3},"The custom protects local access, but the community may miss useful trade."],
+ ["Negotiate a limited trade agreement.",{freedom:4,growth:7,security:-2,happiness:5},"Trade can benefit both communities, though less water remains under local control."],
+ ["Allow households to negotiate their own exchanges.",{freedom:10,growth:5,security:-8,happiness:-2},"Individual choice expands, but unequal bargaining power may create conflict."]
+ ]],
+ ["Community celebration","A seasonal celebration is important to community identity, but preparations require time and supplies.","What should the community prioritize?",[
+ ["Set aside resources for the celebration.",{freedom:-2,growth:-4,security:2,happiness:12},"The celebration strengthens belonging and happiness, but resources are diverted from production."],
+ ["Scale it back and focus on essential work.",{freedom:-2,growth:7,security:7,happiness:-10},"More resources support necessities, but community morale and traditions may suffer."],
+ ["Let families decide how much to contribute.",{freedom:8,growth:1,security:-3,happiness:5},"Voluntary contributions preserve choice, but the event may be smaller or unevenly supported."]
+ ]]
+ },
+ mixed:{name:"Mixed Economy",intro:"Private businesses and consumers make many decisions, while government shapes outcomes through rules and public services.",events:[
+ ["Healthcare access","Healthcare costs are rising, and some families cannot afford basic services.","What policy should your economy adopt?",[
+ ["Expand public support for basic healthcare.",{freedom:-4,growth:-3,security:10,happiness:8},"More people gain access, but taxes or public spending rise and choices may be more limited."],
+ ["Rely more heavily on private competition.",{freedom:9,growth:8,security:-8,happiness:-3},"Competition may encourage efficiency and choice, but access can depend on ability to pay."],
+ ["Use public support for essential care and private options beyond it.",{freedom:3,growth:4,security:7,happiness:6},"A hybrid approach balances access and choice, but can be complex and costly to manage."]
+ ]],
+ ["Infrastructure decision","Roads and bridges need repairs, but the government has a limited budget.","How should the project be funded?",[
+ ["Raise taxes to fund public repairs.",{freedom:-5,growth:5,security:9,happiness:-2},"Reliable infrastructure supports commerce and safety, but higher taxes reduce private spending."],
+ ["Contract private companies to build and maintain roads.",{freedom:5,growth:8,security:2,happiness:-3},"Private expertise may improve efficiency, but contracts need oversight and may involve user fees."],
+ ["Delay repairs and use the money elsewhere.",{freedom:3,growth:-4,security:-9,happiness:2},"The budget stays available now, but deteriorating infrastructure creates future risks."]
+ ]],
+ ["Business regulation","A fast-growing company wants fewer regulations to expand, while residents worry about worker safety.","What is the best response?",[
+ ["Remove most rules to encourage expansion.",{freedom:9,growth:10,security:-10,happiness:-3},"Lower costs may boost growth, but workers and communities may face greater risks."],
+ ["Strengthen safety standards and inspections.",{freedom:-6,growth:-4,security:11,happiness:5},"Rules can protect workers, but compliance costs may slow business activity."],
+ ["Keep core protections and simplify unnecessary requirements.",{freedom:4,growth:6,security:6,happiness:3},"Targeted rules aim to protect people without adding avoidable costs, but require careful oversight."]
+ ]],
+ ["Recession","Businesses are cutting jobs and households are reducing spending. The economy is shrinking.","How should the government respond?",[
+ ["Increase public spending on temporary projects.",{freedom:-4,growth:9,security:7,happiness:3},"Spending can support jobs and demand, but increases government borrowing or taxes."],
+ ["Cut taxes and reduce regulation for businesses.",{freedom:7,growth:7,security:-5,happiness:2},"Lower costs may encourage investment, but the benefits may take time and public revenue falls."],
+ ["Provide temporary support to unemployed households.",{freedom:-3,growth:3,security:9,happiness:7},"Support helps families maintain spending and stability, but requires public funds."]
+ ]],
+ ["Education choices","Schools need more funding, but families disagree about how much choice they should have.","What approach should be used?",[
+ ["Increase public school funding.",{freedom:-3,growth:7,security:7,happiness:6},"Broad access can strengthen skills and opportunity, but requires tax revenue."],
+ ["Expand family choice among different schools.",{freedom:9,growth:4,security:-5,happiness:5},"Choice may fit different needs, but access and quality can vary."],
+ ["Fund public schools while allowing approved alternatives.",{freedom:4,growth:6,security:6,happiness:5},"This combines a public foundation with options, but requires coordination and oversight."]
+ ]]
+ }}
+};
+const structureNames={market:"Market Economy",command:"Command Economy",traditional:"Traditional Economy",mixed:"Mixed Economy"};
+let selected=null, system=null, round=0, stats=null, current=null, history=[];
+const $=id=>document.getElementById(id);
+document.querySelectorAll(".structure").forEach(btn=>btn.addEventListener("click",()=>{
+ document.querySelectorAll(".structure").forEach(b=>b.classList.remove("selected"));
+ btn.classList.add("selected");selected=btn.dataset.type;
+ $("selectionHint").textContent=structureNames[selected]+" selected. You can change your choice before starting.";
+ $("startBtn").disabled=false;
+}));
+$("startBtn").addEventListener("click",startGame);
+$("nextBtn").addEventListener("click",nextRound);
+$("restartBtn").addEventListener("click",()=>{ $("ending").classList.add("hidden");$("setup").classList.remove("hidden");$("game").classList.add("hidden");selected=null;document.querySelectorAll(".structure").forEach(b=>b.classList.remove("selected"));$("startBtn").disabled=true;$("selectionHint").textContent="Select an economic structure to continue.";});
+function startGame(){
+ system=structures[selected];round=0;history=[];
+ stats={freedom:70,growth:70,security:70,happiness:70};
+ $("setup").classList.add("hidden");$("ending").classList.add("hidden");$("game").classList.remove("hidden");
+ $("economyName").textContent="Your "+system.name;$("structurePill").textContent=system.name;
+ renderStats();nextRound();
+}
+function renderStats(target="stats"){
+ const box=$(target);box.innerHTML="";
+ Object.keys(resourceNames).forEach(key=>{
+  const value=stats[key];const div=document.createElement("div");div.className="stat";
+  div.innerHTML=`<div class="stathead"><span>${resourceNames[key]}</span><span class="number">${value}/100</span></div><div class="track"><div class="fill ${colors[key]}" style="width:${value}%"></div></div>`;
+  box.appendChild(div);
+ });
+}
+function nextRound(){
+ if(round>=10){endGame(true);return;}
+ round++;$("roundPill").textContent=`Round ${round} of 10`;
+ const event=system.events[(round-1)%system.events.length];current=event;
+ $("category").textContent=`Decision ${round} • ${event[0]}`;
+ $("scenario").textContent=event[1];$("context").textContent=system.intro;
+ $("choices").innerHTML="";$("feedback").className="hidden";$("feedback").innerHTML="";$("nextBtn").classList.add("hidden");
+ $("roundStatus").textContent="Choose carefully. Every option has a cost.";
+ event[2].forEach((choice,i)=>{
+  const btn=document.createElement("button");btn.className="choice";
+  const impacts=Object.entries(choice[1]).map(([k,v])=>`${v>0?"+":""}${v} ${resourceNames[k]}`).join(" • ");
+  btn.innerHTML=`<strong>${String.fromCharCode(65+i)}. ${choice[0]}</strong><span class="impact">${impacts}</span>`;
+  btn.addEventListener("click",()=>choose(i));$("choices").appendChild(btn);
+ });
+ renderStats();
+}
+function choose(index){
+ const choice=current[2][index], impacts=choice[1], explanation=choice[2];
+ Object.entries(impacts).forEach(([key,value])=>stats[key]=Math.max(0,Math.min(100,stats[key]+value)));
+ document.querySelectorAll(".choice").forEach(b=>b.disabled=true);
+ renderStats();
+ const failed=Object.values(stats).some(v=>v<=0);
+ const changes=Object.entries(impacts).map(([k,v])=>`${resourceNames[k]} ${v>0?"+":""}${v}`).join(" • ");
+ const fb=$("feedback");fb.className="feedback "+(failed?"bad":"good");
+ fb.innerHTML=`<strong>${failed?"Your economy has collapsed.":"Trade-off:"}</strong> ${explanation}<div class="impact" style="margin-top:7px"><b>Resource changes:</b> ${changes}</div>`;
+ history.unshift({round,choice:choice[0],changes});
+ $("history").innerHTML=history.map(h=>`<div class="logitem"><b>Round ${h.round}:</b> ${h.choice}<br><span class="small">${h.changes}</span></div>`).join("");
+ $("roundStatus").textContent=failed?"At least one resource has reached zero.":"Your decision has been applied.";
+ if(failed){$("nextBtn").classList.add("hidden");setTimeout(()=>endGame(false),650);}
+ else{$("nextBtn").classList.remove("hidden");$("nextBtn").textContent=round===10?"See your results →":"Next decision →";}
+}
+function endGame(won){
+ $("game").classList.add("hidden");$("ending").classList.remove("hidden");
+ const lowest=Math.min(...Object.values(stats));const strongest=Object.keys(stats).sort((a,b)=>stats[b]-stats[a])[0];
+ $("endEyebrow").textContent=won?"10 rounds completed":"Economic collapse";
+ $("endTitle").textContent=won?"Your economy survived!":"Your economy ran out of a vital resource.";
+ $("endText").textContent=won?`You led a ${system.name} through 10 difficult decisions. Your strongest resource was ${resourceNames[strongest].toLowerCase()} (${stats[strongest]}). Survival did not mean every resource was maximized—it meant managing scarcity and trade-offs.`:`Your ${system.name} could not maintain all four resources. One or more reached zero. Review your decision history: which trade-offs helped, and which created the greatest risks?`;
+ renderStats("finalStats");
+}
+</script>
+</body>
+</html>
